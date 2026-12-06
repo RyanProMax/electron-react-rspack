@@ -21,3 +21,23 @@ To reproduce the edit with [pnpm's official workflow](https://pnpm.io/10.x/cli/p
 | `dist/0~launch-editor.js` | `01ec0e5006999ee4b220c11fe0525cb6df2a94499574572202bfa2aaa6ce429d` |
 
 `test/dev-server.test.ts` verifies both direct and CLI resolutions have no executable editor chunk/references. Real development tests verify the URL remains 404 and stylesheet HMR still works. When an official stable artifact contains the fixed editor, review its bundled code, remove this patch/registration, update the version-bound test, and rerun those checks.
+
+---
+
+# node-gyp 12.4.0: adapt streaming tarball extraction for tar 8
+
+`pnpm-workspace.yaml` overrides `'tar@<8.0.0': 8.1.3` to resolve the `tar@7.5.22` Dependabot advisories (#287–#296). In `tar@8`, `tar.extract()` no longer returns a Node.js `Writable` stream and instead returns a `Promise<void>` (reading streaming input via the `input` option).
+
+In `node-gyp@12.4.0` (`lib/install.js`), the header download path passes `tar.extract({ strip: 1, cwd: tarExtractDir, filter: isValid, onwarn })` as the final stage of `stream/promises.pipeline(...)`, which fails against `tar@8`. [Upstream PR nodejs/node-gyp#3396](https://github.com/nodejs/node-gyp/pull/3396) updates that call to an async iterable stage:
+
+- Wrap `tar.extract(...)` in `(source) => tar.extract({ input: source, ... })` in `lib/install.js`.
+
+`pnpm-workspace.yaml` pins `patchedDependencies` to `node-gyp@12.4.0` (`patches/node-gyp@12.4.0.patch`), and `pnpm-lock.yaml` records the patch hash so `pnpm install --frozen-lockfile` applies it automatically, including in CI.
+
+To reproduce the edit with [pnpm's official workflow](https://pnpm.io/10.x/cli/patch), run `pnpm patch node-gyp@12.4.0 --ignore-existing`, apply the single change in `lib/install.js`, and run `pnpm patch-commit` on the edit directory. Original artifact SHA-256 value:
+
+| File | SHA-256 |
+| --- | --- |
+| `lib/install.js` | `f0a0017fec48692a8eb8922b6eaff8d12f4a4eb1af4e42f23efa3e8797dff2c3` |
+
+`test/tar-compat.test.ts` verifies that both `app-builder-lib` and `node-gyp` resolve `tar@8.1.3`, asserts the `node-gyp@12.4.0` patch is present, and exercises both the file-based and streaming `pipeline(..., (source) => tar.extract({ input: source, ... }))` extraction paths. Once upstream `node-gyp` releases a version containing `nodejs/node-gyp#3396` and `@electron/rebuild` / `app-builder-lib` resolves to it, review the upstream code, retire this patch, update `test/tar-compat.test.ts`, and rerun the suite.

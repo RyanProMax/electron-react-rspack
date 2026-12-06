@@ -16,24 +16,30 @@ overrides:
   '@babel/core@<7.29.1': 7.29.7
   '@babel/plugin-transform-modules-systemjs': 7.29.7
   '@svgr/plugin-svgo>svgo': 3.3.5
-  'sockjs>uuid': 11.1.1
-  'ts-node>diff': 4.0.4
   'brace-expansion@<1.1.21': 1.1.21
   'browserslist@<4.28.7': 4.28.7
+  'cross-spawn@>=7.0.0 <7.1.2': 7.1.2
   # GHSA-w74x-v6f9-j3xg, xhq7-xmqj-769h, wjr9-j795-jxcr, 333x-w4r6-6crp.
   fast-uri: 3.1.9
-  'follow-redirects@<1.16.1': 1.16.1
-  'http-proxy-middleware@<2.0.10': 2.0.10
-  'nanoid@<3.3.18': 3.3.18
-  'postcss@<8.5.23': 8.5.23
-  'shell-quote@<1.11.0': 1.11.0
-  webpack: 5.107.2
-  # Undici fixes stay on each consumer's existing major (Electron downloads/rebuild).
-  'undici@>=6.0.0 <6.29.1': 6.29.1
-  'undici@>=7.0.0 <7.30.1': 7.30.1
+  'follow-redirects@<1.16.3': 1.16.3
   # Compatible 4.x update outside GHSA-ch52-4w7c-c8xp's affected range.
   # The maintainer disputes that advisory; see docs/security-audit.md.
   'http-cache-semantics@<=4.2.0': 4.3.0
+  'http-proxy-middleware@<2.0.10': 2.0.10
+  'minimatch@>=7.0.0 <11.0.8': 11.0.10
+  'nanoid@<3.3.18': 3.3.18
+  'postcss@<8.5.23': 8.5.23
+  'shell-quote@<1.11.0': 1.11.0
+  'sockjs>uuid': 11.1.1
+  # Fixes Dependabot alerts #287-#296; paired with patches/node-gyp@12.4.0.patch for tar 8's non-stream API.
+  'tar@<8.0.0': 8.1.3
+  'terser@>=5.0.0 <5.51.4': 5.51.4
+  'ts-node>diff': 4.0.4
+  # Undici fixes stay on each consumer's existing major (Electron downloads/rebuild).
+  'undici@>=6.0.0 <6.29.1': 6.29.1
+  'undici@>=7.0.0 <7.30.1': 7.30.1
+  webpack: 5.107.2
 
 patchedDependencies:
   '@rspack/dev-server@2.2.1': patches/@rspack__dev-server@2.2.1.patch
+  node-gyp@12.4.0: patches/node-gyp@12.4.0.patch
